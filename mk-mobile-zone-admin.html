@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M.K MOBILE ZONE — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1b1b1f; --bg-soft:#202024; --card:#29292f; --card-hi:#313138;
+    --line:rgba(168,85,247,0.16); --line-strong:rgba(168,85,247,0.4);
+    --gold:#a855f7; --gold-bright:#c9a3fb; --gold-deep:#6d28d9;
+    --ink:#f1eef7; --muted:#a6a3ad; --muted-2:#6b6874;
+    --green:#5fae72; --red:#c96a5a; --amber:#d9a441;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:#0e0e10;color:var(--ink);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,.display{font-family:'Fraunces',serif;letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  input,select,textarea{font-family:inherit;}
+  ::selection{background:var(--gold);color:#1b1b1f;}
+
+  /* ---------- phone frame ---------- */
+  .frame-outer{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:
+    radial-gradient(circle at 30% 20%, rgba(168,85,247,0.08), transparent 50%), #0e0e10;}
+  .frame{
+    width:412px;max-width:100%;height:860px;max-height:94vh;
+    background:var(--bg);border-radius:36px;overflow:hidden;position:relative;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.7), 0 0 0 8px #050506, 0 0 0 9px #2a2a30;
+    display:flex;flex-direction:column;
+  }
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:22px;background:#050506;border-radius:0 0 14px 14px;z-index:50;}
+  .screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-top:34px;position:relative;}
+  .screen::-webkit-scrollbar{display:none;}
+
+  /* ---------- topbar ---------- */
+  .topbar{padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar h2{font-size:20px;margin:0;font-weight:600;}
+  .topbar .sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#1b1b1f;}
+
+  /* ---------- login screen ---------- */
+  .login-screen{padding:70px 28px 30px;display:flex;flex-direction:column;justify-content:center;min-height:100%;}
+  .login-seal{width:60px;height:60px;margin:0 auto 18px;}
+  .login-screen h1{text-align:center;font-size:24px;margin:0 0 2px;}
+  .login-screen .tag{text-align:center;font-size:12px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:34px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:13px 14px;color:var(--ink);font-size:14px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);}
+  .btn{padding:14px;border-radius:10px;font-weight:700;font-size:14px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s;}
+  .btn:active{transform:scale(0.97);}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold) 60%,var(--gold-deep));color:#1b1b1f;}
+  .btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);}
+  .btn-sm{padding:8px 14px;font-size:12px;width:auto;border-radius:8px;}
+  .login-hint{font-size:11px;color:var(--muted-2);text-align:center;margin-top:16px;}
+
+  /* ---------- stat cards ---------- */
+  .stat-scroll{display:flex;gap:12px;padding:0 20px 6px;overflow-x:auto;}
+  .stat-scroll::-webkit-scrollbar{display:none;}
+  .stat-card{flex:0 0 132px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+  .stat-card .lbl{font-size:11px;color:var(--muted);margin-bottom:8px;}
+  .stat-card .val{font-family:'Fraunces',serif;font-size:21px;color:var(--gold-bright);}
+  .stat-card .delta{font-size:10.5px;margin-top:4px;}
+  .delta.up{color:var(--green);} .delta.down{color:var(--red);}
+
+  .section-title{padding:22px 20px 10px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+  .section-title span.link{font-size:12px;color:var(--gold-bright);font-weight:600;}
+
+  /* ---------- list rows ---------- */
+  .list{padding:0 20px;}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);}
+  .row:last-child{border-bottom:none;}
+  .row-thumb{width:42px;height:42px;border-radius:10px;background:linear-gradient(155deg,#3a3842,#1a1920);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+  .row-info{flex:1;min-width:0;}
+  .row-info h4{margin:0 0 3px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row-info span{font-size:11.5px;color:var(--muted);}
+  .row-right{text-align:right;flex-shrink:0;}
+  .row-right .amt{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold-bright);}
+  .status-pill{font-size:10px;padding:3px 9px;border-radius:100px;font-weight:700;margin-top:4px;display:inline-block;}
+  .status-pending{background:rgba(217,164,65,0.15);color:var(--amber);}
+  .status-shipped{background:rgba(168,85,247,0.15);color:var(--gold-bright);}
+  .status-delivered{background:rgba(95,174,114,0.15);color:var(--green);}
+
+  /* ---------- product grid (admin) ---------- */
+  .padmin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px;}
+  .padmin-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;position:relative;}
+  .padmin-thumb{height:70px;border-radius:8px;background:linear-gradient(155deg,#3a3842,#1a1920);margin-bottom:8px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .padmin-card h4{margin:0 0 3px;font-size:12.5px;}
+  .padmin-card .stock{font-size:10.5px;color:var(--muted);}
+  .padmin-card .price{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--gold-bright);margin-top:4px;}
+  .padmin-actions{display:flex;gap:6px;margin-top:8px;}
+  .icon-mini{flex:1;padding:6px;border-radius:6px;background:var(--bg-soft);border:1px solid var(--line);font-size:11px;text-align:center;}
+  .icon-mini.danger{color:var(--red);}
+
+  /* ---------- FAB ---------- */
+  .fab{
+    position:absolute;bottom:88px;right:20px;width:52px;height:52px;border-radius:50%;
+    background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));color:#1b1b1f;
+    display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 10px 24px -6px rgba(168,85,247,0.6);
+    z-index:40;
+  }
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:relative;display:flex;background:var(--card);border-top:1px solid var(--line);
+    padding:10px 6px calc(10px + env(safe-area-inset-bottom,0px));
+  }
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;color:var(--muted-2);font-size:10px;font-weight:600;}
+  .nav-item.active{color:var(--gold-bright);}
+  .nav-item svg{width:20px;height:20px;}
+
+  /* ---------- sheet (bottom modal) ---------- */
+  .sheet-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:100;display:none;align-items:flex-end;}
+  .sheet-overlay.open{display:flex;}
+  .sheet{width:100%;max-height:82%;background:var(--card-hi);border-radius:22px 22px 0 0;padding:8px 20px 26px;overflow-y:auto;border-top:1px solid var(--line-strong);}
+  .sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--muted-2);margin:8px auto 16px;}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .sheet-head h3{margin:0;font-size:17px;}
+  .sheet-close{width:28px;height:28px;border-radius:50%;background:var(--bg-soft);color:var(--muted);font-size:15px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-grid .field.full{grid-column:1/-1;}
+
+  .toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gold-bright);color:#1b1b1f;padding:11px 20px;border-radius:100px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s;z-index:200;white-space:nowrap;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .toggle{width:42px;height:24px;border-radius:100px;background:var(--bg-soft);border:1px solid var(--line);position:relative;flex-shrink:0;}
+  .toggle.on{background:var(--gold-deep);border-color:var(--gold);}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s;}
+  .toggle.on::after{transform:translateX(18px);}
+  .settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);}
+  .settings-row .left h4{margin:0 0 2px;font-size:13.5px;}
+  .settings-row .left span{font-size:11px;color:var(--muted);}
+
+  .empty-state{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;}
+  .hide{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="frame-outer">
+<div class="frame">
+  <div class="notch"></div>
+
+  <!-- ============ LOGIN SCREEN ============ -->
+  <div class="screen" id="loginScreen">
+    <div class="login-screen">
+      <svg class="login-seal" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#a855f7" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#a855f7" stroke-width="1" opacity="0.5"/><path d="M32 51l12 12 24-26" fill="none" stroke="#c9a3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1>M.K MOBILE ZONE</h1>
+      <div class="tag">Admin Panel</div>
+      <div class="field"><label>Email or Phone</label><input type="text" id="loginUser" placeholder="admin@mkmobilezone.in"></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+      <button class="btn btn-gold" onclick="doLogin()">Login to Dashboard</button>
+      <div class="login-hint">Demo mode — any email & password works</div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div class="screen hide" id="appScreen">
+
+    <!-- ---- DASHBOARD ---- -->
+    <div class="tab-page" id="page-dashboard">
+      <div class="topbar">
+        <div><h2>Dashboard</h2><div class="sub" id="todayDate"></div></div>
+        <div class="avatar">MK</div>
+      </div>
+      <div class="stat-scroll">
+        <div class="stat-card"><div class="lbl">Today's Revenue</div><div class="val" id="statRevenue">₹0</div><div class="delta up">▲ 12.4%</div></div>
+        <div class="stat-card"><div class="lbl">Orders Today</div><div class="val" id="statOrders">0</div><div class="delta up">▲ 3 new</div></div>
+        <div class="stat-card"><div class="lbl">Total Products</div><div class="val" id="statProducts">0</div><div class="delta">In stock</div></div>
+        <div class="stat-card"><div class="lbl">Low Stock</div><div class="val" id="statLow">0</div><div class="delta down">Needs restock</div></div>
+      </div>
+
+      <div class="section-title">Recent Orders <span class="link" onclick="goTab('orders')">See all</span></div>
+      <div class="list" id="dashRecentOrders"></div>
+
+      <div class="section-title">Quick Actions</div>
+      <div class="list" style="display:flex;gap:10px;padding-bottom:20px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openProductSheet()">+ Add Product</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openPushSheet()">Send Push</button>
+      </div>
+
+      <div class="section-title">Sell Requests <span class="link" onclick="goTab('sellrequests')">See all</span></div>
+      <div class="list" id="dashSellRequests" style="padding-bottom:20px;"></div>
+    </div>
+
+    <!-- ---- PRODUCTS ---- -->
+    <div class="tab-page hide" id="page-products">
+      <div class="topbar">
+        <div><h2>Products</h2><div class="sub" id="productCountSub"></div></div>
+      </div>
+      <div class="padmin-grid" id="productAdminGrid" style="padding-bottom:90px;"></div>
+    </div>
+
+    <!-- ---- ORDERS ---- -->
+    <div class="tab-page hide" id="page-orders">
+      <div class="topbar"><div><h2>Orders</h2><div class="sub">Manage & update order status</div></div></div>
+      <div class="list" id="ordersList" style="padding-bottom:30px;"></div>
+    </div>
+
+    <!-- ---- CUSTOMERS ---- -->
+    <div class="tab-page hide" id="page-customers">
+      <div class="topbar"><div><h2>Customers</h2><div class="sub" id="custCountSub"></div></div></div>
+      <div class="list" id="customersList" style="padding-bottom:30px;"></div>
+    </div>
+
+    <!-- ---- SELL REQUESTS ---- -->
+    <div class="tab-page hide" id="page-sellrequests">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="sheet-close" onclick="goTab('dashboard')">←</button>
+          <div><h2>Sell Requests</h2><div class="sub" id="sellReqCountSub">Customers wanting to sell to us</div></div>
+        </div>
+      </div>
+      <div class="list" id="sellRequestsList" style="padding-bottom:30px;"></div>
+    </div>
+
+    <!-- ---- MORE / SETTINGS ---- -->
+    <div class="tab-page hide" id="page-more">
+      <div class="topbar"><div><h2>More</h2><div class="sub">Store settings & tools</div></div></div>
+      <div class="list">
+        <div class="settings-row"><div class="left"><h4>Push Notifications</h4><span>Notify customers of offers</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="settings-row"><div class="left"><h4>Store Open</h4><span>Accept new orders</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="settings-row"><div class="left"><h4>COD Payments</h4><span>Allow cash on delivery</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="section-title">Coupons & Offers</div>
+      <div class="list" id="couponsList"></div>
+      <div class="list" style="padding-bottom:16px;"><button class="btn btn-ghost btn-sm" style="width:100%;" onclick="openCouponSheet()">+ Add Coupon Code</button></div>
+      <div class="section-title">Store Tools</div>
+      <div class="list" style="padding-bottom:30px;">
+        <div class="row" onclick="goTab('sellrequests')" style="cursor:pointer;"><div class="row-thumb">🧾</div><div class="row-info"><h4>Sell Requests</h4><span>Customers wanting to sell their phone to us</span></div></div>
+        <div class="row" onclick="showToast('Banner manager — coming soon')" style="cursor:pointer;"><div class="row-thumb">🖼️</div><div class="row-info"><h4>Banner Management</h4><span>Home page hero banners</span></div></div>
+        <div class="row" onclick="showToast('Analytics loaded')" style="cursor:pointer;"><div class="row-thumb">📊</div><div class="row-info"><h4>Analytics Dashboard</h4><span>Sales, revenue & stock reports</span></div></div>
+        <div class="row" onclick="doLogout()" style="cursor:pointer;"><div class="row-thumb">🚪</div><div class="row-info"><h4 style="color:var(--red);">Logout</h4><span>Sign out of admin panel</span></div></div>
+      </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" id="fabBtn" onclick="openProductSheet()">+</button>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-item active" data-tab="dashboard" onclick="goTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-tab="products" onclick="goTab('products')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+        Products
+      </button>
+      <button class="nav-item" data-tab="orders" onclick="goTab('orders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l3 3v17H6z"/><path d="M9 9h6M9 13h6"/></svg>
+        Orders
+      </button>
+      <button class="nav-item" data-tab="customers" onclick="goTab('customers')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Customers
+      </button>
+      <button class="nav-item" data-tab="more" onclick="goTab('more')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+        More
+      </button>
+    </div>
+
+    <!-- SHEET OVERLAY -->
+    <div class="sheet-overlay" id="sheetOverlay">
+      <div class="sheet" id="sheetContent"></div>
+    </div>
+
+    <div class="toast" id="toast">Saved</div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ============ API CONFIG ============ */
+const API_BASE = "http://localhost:4000";
+let products = [];
+let orders = [];
+let customers = [];
+let coupons = [];
+let sellRequests = [];
+let apiOnline = false;
+
+async function apiGet(endpoint){
+  const res = await fetch(`${API_BASE}${endpoint}`);
+  if(!res.ok) throw new Error('API error');
+  return res.json();
+}
+async function apiSend(endpoint, method, body){
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    method, headers:{'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined
+  });
+  if(!res.ok) throw new Error('API error');
+  return res.json();
+}
+
+const brandIcons = {"Apple":"🍎","Samsung":"📱","OnePlus":"⚡","Xiaomi":"🔶","Google Pixel":"🔷","Vivo":"📲","Oppo":"📲","Nothing":"⬜","Motorola":"🔵"};
+
+/* ============ AUTH ============ */
+async function doLogin(){
+  document.getElementById('loginScreen').classList.add('hide');
+  document.getElementById('appScreen').classList.remove('hide');
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long'});
+  await loadAllFromServer();
+}
+function doLogout(){
+  document.getElementById('appScreen').classList.add('hide');
+  document.getElementById('loginScreen').classList.remove('hide');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+/* ============ TAB NAV ============ */
+function goTab(tab){
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.add('hide'));
+  document.getElementById('page-'+tab).classList.remove('hide');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.tab===tab));
+  document.getElementById('fabBtn').style.display = (tab==='products' || tab==='dashboard') ? 'flex' : 'none';
+  document.getElementById('appScreen').scrollTop = 0;
+}
+
+/* ============ TOAST ============ */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+/* ============ SHEET HELPER ============ */
+function openSheet(html){
+  document.getElementById('sheetContent').innerHTML = `<div class="sheet-handle"></div>` + html;
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+function closeSheet(){ document.getElementById('sheetOverlay').classList.remove('open'); }
+document.getElementById('sheetOverlay').addEventListener('click', e=>{ if(e.target.id==='sheetOverlay') closeSheet(); });
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const revenue = orders.filter(o=>o.date.startsWith('Today')).reduce((s,o)=>s+o.amount,0);
+  document.getElementById('statRevenue').textContent = '₹' + revenue.toLocaleString('en-IN');
+  document.getElementById('statOrders').textContent = orders.filter(o=>o.date.startsWith('Today')).length;
+  document.getElementById('statProducts').textContent = products.length;
+  document.getElementById('statLow').textContent = products.filter(p=>p.stock<=2).length;
+
+  document.getElementById('dashRecentOrders').innerHTML = orders.slice(0,3).map(o=>orderRow(o)).join('');
+}
+
+function statusClass(s){ return {"Pending":"status-pending","Shipped":"status-shipped","Delivered":"status-delivered"}[s]; }
+
+function orderRow(o){
+  return `<div class="row" onclick="openOrderSheet('${o.id}')" style="cursor:pointer;">
+    <div class="row-thumb">🧾</div>
+    <div class="row-info"><h4>${o.customer}</h4><span>${o.items} · ${o.date}</span></div>
+    <div class="row-right"><div class="amt">₹${o.amount.toLocaleString('en-IN')}</div><span class="status-pill ${statusClass(o.status)}">${o.status}</span></div>
+  </div>`;
+}
+
+/* ============ PRODUCTS ============ */
+function renderProducts(){
+  document.getElementById('productCountSub').textContent = `${products.length} products · ${products.filter(p=>p.stock<=2).length} low stock`;
+  document.getElementById('productAdminGrid').innerHTML = products.map(p=>`
+    <div class="padmin-card">
+      <div class="padmin-thumb">${brandIcons[p.brand]||'📱'}</div>
+      <h4>${p.name}</h4>
+      <div class="stock">${p.storage} · Stock: <span style="color:${p.stock<=2?'var(--red)':'var(--muted)'}">${p.stock}</span></div>
+      <div class="price">₹${p.price.toLocaleString('en-IN')}</div>
+      <div class="padmin-actions">
+        <button class="icon-mini" onclick="openProductSheet(${p.id})">Edit</button>
+        <button class="icon-mini danger" onclick="deleteProduct(${p.id})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openProductSheet(id){
+  const p = id ? products.find(x=>x.id===id) : null;
+  openSheet(`
+    <div class="sheet-head"><h3>${p ? 'Edit Product' : 'Add Product'}</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Phone Name</label><input id="fName" value="${p?p.name:''}" placeholder="e.g. iPhone 14"></div>
+      <div class="field"><label>Brand</label>
+        <select id="fBrand">${Object.keys(brandIcons).map(b=>`<option ${p&&p.brand===b?'selected':''}>${b}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Condition</label>
+        <select id="fCondition">${["Like New","Excellent","Good","Fair"].map(c=>`<option ${p&&p.condition===c?'selected':''}>${c}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Storage</label><input id="fStorage" value="${p?p.storage:'128GB'}"></div>
+      <div class="field"><label>RAM</label><input id="fRam" value="${p?p.ram:'6GB'}"></div>
+      <div class="field"><label>Battery Health %</label><input id="fBattery" type="number" value="${p?p.battery:90}"></div>
+      <div class="field"><label>Stock Qty</label><input id="fStock" type="number" value="${p?p.stock:1}"></div>
+      <div class="field full"><label>Price (₹)</label><input id="fPrice" type="number" value="${p?p.price:20000}"></div>
+    </div>
+    <button class="btn btn-gold" style="margin-top:10px;" onclick="saveProduct(${p?p.id:'null'})">${p ? 'Save Changes' : 'Add Product'}</button>
+  `);
+}
+
+async function saveProduct(id){
+  const data = {
+    name: document.getElementById('fName').value || 'Unnamed Phone',
+    brand: document.getElementById('fBrand').value,
+    condition: document.getElementById('fCondition').value,
+    storage: document.getElementById('fStorage').value,
+    ram: document.getElementById('fRam').value,
+    battery: +document.getElementById('fBattery').value,
+    stock: +document.getElementById('fStock').value,
+    price: +document.getElementById('fPrice').value,
+  };
+  try{
+    if(id){
+      await apiSend(`/api/products/${id}`, 'PUT', data);
+      showToast('Product updated');
+    } else {
+      await apiSend('/api/products', 'POST', data);
+      showToast('Product added');
+    }
+    closeSheet();
+    products = await apiGet('/api/products');
+    renderProducts();
+    renderDashboard();
+  } catch(e){
+    showToast('Could not reach server — is the backend running?');
+  }
+}
+
+async function deleteProduct(id){
+  try{
+    await apiSend(`/api/products/${id}`, 'DELETE');
+    showToast('Product deleted');
+    products = await apiGet('/api/products');
+    renderProducts();
+    renderDashboard();
+  } catch(e){
+    showToast('Could not reach server — is the backend running?');
+  }
+}
+
+/* ============ ORDERS ============ */
+function renderOrders(){
+  document.getElementById('ordersList').innerHTML = orders.map(o=>orderRow(o)).join('');
+}
+
+function openOrderSheet(id){
+  const o = orders.find(x=>x.id===id);
+  const steps = ["Pending","Shipped","Delivered"];
+  openSheet(`
+    <div class="sheet-head"><h3>Order ${o.id}</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+    <div class="field"><label>Customer</label><input value="${o.customer}" disabled></div>
+    <div class="field"><label>Item</label><input value="${o.items}" disabled></div>
+    <div class="field"><label>Amount</label><input value="₹${o.amount.toLocaleString('en-IN')}" disabled></div>
+    <label style="display:block;font-size:12px;color:var(--muted);margin:14px 0 9px;">Update Status</label>
+    <div style="display:flex;gap:8px;">
+      ${steps.map(s=>`<button class="icon-mini ${o.status===s?'':''}" style="flex:1;${o.status===s?'border-color:var(--gold);color:var(--gold-bright);':''}" onclick="updateOrderStatus('${o.id}','${s}')">${s}</button>`).join('')}
+    </div>
+  `);
+}
+
+async function updateOrderStatus(id, status){
+  try{
+    await apiSend(`/api/orders/${id}`, 'PUT', {status});
+    showToast(`Order marked as ${status}`);
+    closeSheet();
+    orders = await apiGet('/api/orders');
+    renderOrders();
+    renderDashboard();
+  } catch(e){
+    showToast('Could not reach server — is the backend running?');
+  }
+}
+
+/* ============ CUSTOMERS ============ */
+function renderCustomers(){
+  document.getElementById('custCountSub').textContent = `${customers.length} registered customers`;
+  document.getElementById('customersList').innerHTML = customers.map(c=>`
+    <div class="row">
+      <div class="row-thumb">${c.name.charAt(0)}</div>
+      <div class="row-info"><h4>${c.name}</h4><span>${c.phone} · ${c.orders} orders</span></div>
+      <div class="row-right"><div class="amt">₹${c.spent.toLocaleString('en-IN')}</div><span style="font-size:10.5px;color:var(--muted);">lifetime</span></div>
+    </div>
+  `).join('');
+}
+
+/* ============ COUPONS ============ */
+function renderCoupons(){
+  document.getElementById('couponsList').innerHTML = coupons.map((c)=>`
+    <div class="row">
+      <div class="row-thumb">🏷️</div>
+      <div class="row-info"><h4 class="mono">${c.code}</h4><span>${c.desc}</span></div>
+      <button class="icon-mini danger" style="width:auto;padding:6px 10px;" onclick="removeCoupon('${c.code}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function openCouponSheet(){
+  openSheet(`
+    <div class="sheet-head"><h3>Add Coupon</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+    <div class="field"><label>Coupon Code</label><input id="cCode" placeholder="e.g. DIWALI15"></div>
+    <div class="field"><label>Description</label><input id="cDesc" placeholder="e.g. 15% off on all phones"></div>
+    <button class="btn btn-gold" onclick="saveCoupon()">Add Coupon</button>
+  `);
+}
+async function saveCoupon(){
+  const code = document.getElementById('cCode').value.trim().toUpperCase();
+  const desc = document.getElementById('cDesc').value.trim();
+  if(!code) return showToast('Enter a coupon code');
+  try{
+    await apiSend('/api/coupons', 'POST', {code, desc: desc || 'Special offer'});
+    closeSheet();
+    coupons = await apiGet('/api/coupons');
+    renderCoupons();
+    showToast('Coupon added');
+  } catch(e){
+    showToast('Could not reach server — is the backend running?');
+  }
+}
+async function removeCoupon(code){
+  try{
+    await apiSend(`/api/coupons/${code}`, 'DELETE');
+    coupons = await apiGet('/api/coupons');
+    renderCoupons();
+    showToast('Coupon removed');
+  } catch(e){
+    showToast('Could not reach server — is the backend running?');
+  }
+}
+
+/* ============ PUSH NOTIFICATION ============ */
+function openPushSheet(){
+  openSheet(`
+    <div class="sheet-head"><h3>Send Push Notification</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+    <div class="field"><label>Title</label><input id="pTitle" placeholder="e.g. Weekend Sale Live!"></div>
+    <div class="field"><label>Message</label><textarea id="pMsg" rows="3" placeholder="Flat ₹500 off on all iPhones this weekend."></textarea></div>
+    <button class="btn btn-gold" onclick="sendPush()">Send to All Customers</button>
+  `);
+}
+function sendPush(){
+  closeSheet();
+  showToast('Notification sent to all customers');
+}
+
+/* ============ SELL REQUESTS ============ */
+function sellStatusClass(s){ return {"New":"status-pending","Reviewing":"status-shipped","Approved":"status-delivered","Rejected":"status-pending"}[s] || "status-pending"; }
+
+function renderSellRequests(){
+  const newCount = sellRequests.filter(r=>r.status==='New').length;
+  document.getElementById('sellReqCountSub').textContent = `${sellRequests.length} total · ${newCount} new`;
+
+  const rows = sellRequests.length === 0
+    ? `<div class="empty-state">No sell requests yet.<br>They'll show up here when customers submit from the website.</div>`
+    : sellRequests.map(r=>`
+      <div class="row" onclick="openSellRequestSheet(${r.id})" style="cursor:pointer;">
+        <div class="row-thumb">${r.photos && r.photos.length ? `<img src="${r.photos[0]}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">` : '📱'}</div>
+        <div class="row-info"><h4>${r.name} · ${r.brand} ${r.model}</h4><span>${r.phone} · ${r.submittedAt}</span></div>
+        <div class="row-right"><span class="status-pill ${sellStatusClass(r.status)}">${r.status}</span></div>
+      </div>
+    `).join('');
+
+  document.getElementById('sellRequestsList').innerHTML = rows;
+  document.getElementById('dashSellRequests').innerHTML = sellRequests.length
+    ? sellRequests.slice(0,3).map(r=>`
+      <div class="row" onclick="openSellRequestSheet(${r.id})" style="cursor:pointer;">
+        <div class="row-thumb">${r.photos && r.photos.length ? `<img src="${r.photos[0]}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">` : '📱'}</div>
+        <div class="row-info"><h4>${r.name} · ${r.brand} ${r.model}</h4><span>${r.condition} · Expects ₹${r.expectedPrice}</span></div>
+        <div class="row-right"><span class="status-pill ${sellStatusClass(r.status)}">${r.status}</span></div>
+      </div>`).join('')
+    : `<div class="empty-state">No sell requests yet</div>`;
+}
+
+function openSellRequestSheet(id){
+  const r = sellRequests.find(x=>x.id===id);
+  const photosHtml = (r.photos && r.photos.length)
+    ? `<div class="photo-preview-row" style="margin-bottom:16px;">${r.photos.map(p=>`<img src="${p}" style="width:80px;height:80px;border-radius:10px;object-fit:cover;border:1px solid var(--line-strong);">`).join('')}</div>`
+    : `<p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">No photos attached</p>`;
+
+  openSheet(`
+    <div class="sheet-head"><h3>${r.brand} ${r.model}</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+    ${photosHtml}
+    <div class="field"><label>Customer</label><input value="${r.name} · ${r.phone}" disabled></div>
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div class="field"><label>Storage</label><input value="${r.storage}" disabled></div>
+      <div class="field"><label>Condition</label><input value="${r.condition}" disabled></div>
+    </div>
+    <div class="field"><label>Expected Price</label><input value="₹${r.expectedPrice}" disabled></div>
+    ${r.notes ? `<div class="field"><label>Notes</label><textarea disabled rows="2">${r.notes}</textarea></div>` : ''}
+    <label style="display:block;font-size:12px;color:var(--muted);margin:14px 0 9px;">Review Status</label>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="icon-mini" onclick="updateSellStatus(${r.id},'Reviewing')">Reviewing</button>
+      <button class="icon-mini" style="color:var(--red);" onclick="updateSellStatus(${r.id},'Rejected')">Reject</button>
+    </div>
+    <button class="btn btn-gold" style="width:100%;" onclick="approveAndAddToInventory(${r.id})">Approve & Add to Inventory</button>
+  `);
+}
+
+async function updateSellStatus(id, status){
+  try{
+    await apiSend(`/api/sell-requests/${id}`, 'PUT', {status});
+    sellRequests = await apiGet('/api/sell-requests');
+    showToast(`Marked as ${status}`);
+    closeSheet();
+    renderSellRequests();
+  } catch(e){
+    showToast('Could not reach server — is the backend running?');
+  }
+}
+
+async function approveAndAddToInventory(id){
+  const r = sellRequests.find(x=>x.id===id);
+  closeSheet();
+  await updateSellStatus(id, 'Approved');
+  // pre-fill the Add Product sheet with this phone's details so admin just confirms the sale price
+  openProductSheet();
+  setTimeout(()=>{
+    document.getElementById('fName').value = `${r.brand} ${r.model}`;
+    document.getElementById('fBrand').value = r.brand;
+    document.getElementById('fCondition').value = r.condition;
+    document.getElementById('fStorage').value = r.storage;
+    if(r.expectedPrice && !isNaN(+r.expectedPrice)) document.getElementById('fPrice').value = r.expectedPrice;
+  }, 50);
+}
+
+/* ============ INIT ============ */
+async function loadAllFromServer(){
+  try{
+    [products, orders, customers, coupons, sellRequests] = await Promise.all([
+      apiGet('/api/products'), apiGet('/api/orders'), apiGet('/api/customers'), apiGet('/api/coupons'), apiGet('/api/sell-requests')
+    ]);
+    apiOnline = true;
+  } catch(e){
+    apiOnline = false;
+    showToast('Backend not running — start server.js first');
+  }
+  renderDashboard();
+  renderProducts();
+  renderOrders();
+  renderCustomers();
+  renderCoupons();
+  renderSellRequests();
+}
+</script>
+</body>
+</html>
