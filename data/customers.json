@@ -1,0 +1,7 @@
+[
+  {"name":"Ravi Teja","phone":"+91 90000 11122","orders":3,"spent":64000},
+  {"name":"Lakshmi Priya","phone":"+91 90000 33344","orders":1,"spent":12999},
+  {"name":"Suresh Babu","phone":"+91 90000 55566","orders":5,"spent":141000},
+  {"name":"Anitha Reddy","phone":"+91 90000 77788","orders":2,"spent":52000},
+  {"name":"Kiran Kumar","phone":"+91 90000 99900","orders":1,"spent":31999}
+]
