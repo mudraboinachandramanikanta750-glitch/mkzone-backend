@@ -1,0 +1,7 @@
+[
+  {"id":"MK308421","customer":"Ravi Teja","phone":"+91 90000 11122","items":"iPhone 13","amount":28999,"status":"Pending","date":"Today, 11:20 AM"},
+  {"id":"MK308390","customer":"Lakshmi Priya","phone":"+91 90000 33344","items":"Redmi Note 12 Pro","amount":12999,"status":"Shipped","date":"Today, 9:05 AM"},
+  {"id":"MK308355","customer":"Suresh Babu","phone":"+91 90000 55566","items":"Galaxy S22","amount":26999,"status":"Delivered","date":"Yesterday"},
+  {"id":"MK308312","customer":"Anitha Reddy","phone":"+91 90000 77788","items":"Pixel 7","amount":27999,"status":"Delivered","date":"Yesterday"},
+  {"id":"MK308280","customer":"Kiran Kumar","phone":"+91 90000 99900","items":"OnePlus 11","amount":31999,"status":"Shipped","date":"2 days ago"}
+]
